@@ -146,6 +146,18 @@
     text-transform:uppercase; margin:18px 0 8px;
   }
   .enviar-nota{color:var(--texto2); font-size:14px; line-height:1.5; margin-top:10px; text-align:center;}
+  .enviar-nota strong{color:var(--texto);}
+  .campo{margin-top:10px;}
+  .campo label{display:block; font-size:15px; font-weight:700; margin-bottom:6px;}
+  .campo input{
+    width:100%; background:rgba(4,11,30,.6); color:var(--texto);
+    border:1.5px solid var(--borda); border-radius:12px; padding:14px;
+    font-size:16px; font-family:inherit;
+  }
+  .campo input::placeholder{color:#7d94bd;}
+  .campo input:focus{outline:none; border-color:var(--azul);}
+  .campo input.erro{border-color:#ff7b7b;}
+  .erro-msg{color:#ff9b9b; font-size:15px; font-weight:700; margin-top:12px; text-align:center;}
   .botao-baixar{
     display:block; width:100%; margin-top:10px; cursor:pointer;
     background:transparent; color:var(--azul-claro); font-weight:800; font-size:15px;
@@ -262,14 +274,25 @@
         <button class="pag ativo" id="pag-pix" type="button">Dinheiro ou Pix<b>R$ 80,00</b></button>
         <button class="pag" id="pag-cartao" type="button">Cartão até 2x sem juros<b>R$ 85,00</b></button>
       </div>
+      <div class="rotulo-escolha">Seus dados</div>
+      <div class="campo">
+        <label for="cliente-nome">Seu nome</label>
+        <input id="cliente-nome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva">
+      </div>
+      <div class="campo" id="campo-endereco">
+        <label for="cliente-endereco">Endereço de entrega</label>
+        <input id="cliente-endereco" type="text" autocomplete="street-address"
+               placeholder="Rua, número, bairro — ponto de referência">
+      </div>
       <div class="totais">
         <div class="linha"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
         <div class="linha"><span id="rotulo-entrega">Entrega (taxa fixa por pedido)</span><span id="entrega">R$ 10,00</span></div>
         <div class="linha total"><span id="rotulo-total">Total com entrega</span><span id="total">R$ 0,00</span></div>
       </div>
     </div>
+    <p class="erro-msg" id="erro-msg" hidden></p>
     <button class="botao-enviar" id="enviar" type="button" disabled>Enviar pedido pelo WhatsApp</button>
-    <p class="enviar-nota" id="enviar-nota" hidden>A foto do tênis escolhido vai junto com a mensagem, para o vendedor identificar o modelo. É só escolher o WhatsApp na tela de compartilhamento.</p>
+    <p class="enviar-nota" id="enviar-nota" hidden></p>
     <button class="botao-baixar" id="baixar-foto" type="button" hidden>Baixar a foto do tênis escolhido</button>
   </section>
 </main>
@@ -321,6 +344,8 @@
     marca: null,
     pagamento: "pix",
     recebimento: "entrega", // "entrega" (taxa fixa) ou "retirada" (sem taxa)
+    nome: "",
+    endereco: "",
     escolha: [] // {codigo, tamanho, qtd}
   };
 
@@ -504,6 +529,7 @@
         "Toque no tamanho de um modelo acima para adicionar aqui.</p>";
       $("area-pagamento").hidden = true;
       $("enviar").disabled = true;
+      $("erro-msg").hidden = true;
       $("enviar-nota").hidden = true;
       $("baixar-foto").hidden = true;
       $("barra-fixa").classList.remove("visivel");
@@ -555,9 +581,21 @@
     $("entrega").textContent = moeda(taxaAtual());
     $("rotulo-total").textContent = ehEntrega ? "Total com entrega" : "Total (retirada)";
     $("total").textContent = moeda(total);
+    $("campo-endereco").hidden = !ehEntrega;
     $("enviar").disabled = false;
     $("enviar-nota").hidden = false;
+    $("enviar-nota").innerHTML = podeCompartilharFoto
+      ? "📸 <strong>A foto do tênis escolhido vai junto com o pedido.</strong> Ao tocar no botão, " +
+        "abre a tela de compartilhamento do celular: escolha o <strong>WhatsApp</strong> e envie " +
+        "para o vendedor — a foto vai anexada com o texto do pedido."
+      : "📸 Neste navegador a foto não vai anexada automaticamente. Toque em " +
+        "<strong>Baixar a foto do tênis escolhido</strong>, depois envie o pedido e anexe a foto " +
+        "na conversa do WhatsApp. O código do modelo vai destacado na mensagem.";
+    $("enviar").textContent = podeCompartilharFoto
+      ? "Enviar pedido com a foto pelo WhatsApp"
+      : "Enviar pedido pelo WhatsApp";
     $("baixar-foto").hidden = false;
+    prepararFotoPedido();
     $("resumo-barra").innerHTML =
       (pares === 1 ? "1 par escolhido" : pares + " pares escolhidos") +
       "<br>" + (ehEntrega ? "Total com entrega: " : "Total (retirada): ") +
@@ -605,7 +643,7 @@
     var linhas = ["Olá! Quero esse tênis:", ""];
     estado.escolha.forEach(function(e){
       var item = porCodigo(e.codigo);
-      linhas.push("👟 " + nomeModelo(item) + " — " + item.categoria +
+      linhas.push("👟 *" + e.codigo + "* — " + nomeModelo(item) + " — " + item.categoria +
         ", tamanho " + e.tamanho + ", quantidade " + e.qtd);
     });
     linhas.push("");
@@ -617,6 +655,10 @@
     if (ehEntrega)
       linhas.push("Entrega (taxa fixa por pedido): " + moeda(TAXA_ENTREGA));
     linhas.push((ehEntrega ? "Total com entrega: " : "Total (retirada): ") + moeda(total));
+    linhas.push("");
+    linhas.push("Nome: " + estado.nome.trim());
+    if (ehEntrega)
+      linhas.push("Endereço de entrega: " + estado.endereco.trim());
     return linhas.join("\n");
   }
 
@@ -705,32 +747,117 @@
       });
   }
 
+  // ----- Dados do cliente -----
+  function mostrarErro(texto, campoId){
+    var el = $("erro-msg");
+    el.textContent = texto;
+    el.hidden = false;
+    ["cliente-nome", "cliente-endereco"].forEach(function(id){
+      $(id).classList.toggle("erro", id === campoId);
+    });
+    if (campoId){
+      $(campoId).focus();
+      $(campoId).scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  function limparErro(){
+    $("erro-msg").hidden = true;
+    $("cliente-nome").classList.remove("erro");
+    $("cliente-endereco").classList.remove("erro");
+  }
+  $("cliente-nome").addEventListener("input", function(){
+    estado.nome = this.value;
+    if (this.value.trim()) limparErro();
+  });
+  $("cliente-endereco").addEventListener("input", function(){
+    estado.endereco = this.value;
+    if (this.value.trim()) limparErro();
+  });
+  // Retorna true se pode enviar; senao avisa na pagina o que falta.
+  function validarCliente(){
+    if (!estado.nome.trim()){
+      mostrarErro("Preencha seu nome para enviar o pedido.", "cliente-nome");
+      return false;
+    }
+    if (estado.recebimento === "entrega" && !estado.endereco.trim()){
+      mostrarErro("Preencha o endereço de entrega para enviar o pedido.", "cliente-endereco");
+      return false;
+    }
+    limparErro();
+    return true;
+  }
+
   function abrirWhatsApp(texto){
     window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto), "_blank");
   }
 
+  // O navegador aceita compartilhar arquivo (foto) junto com texto?
+  // Navegadores embutidos (ex.: dentro do Instagram) geralmente nao aceitam:
+  // nesses casos a pagina avisa e oferece baixar a foto para anexar.
+  var podeCompartilharFoto = false;
+  try {
+    podeCompartilharFoto = !!(
+      navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [new File(["x"], "foto.jpg", { type: "image/jpeg" })] })
+    );
+  } catch (e) { podeCompartilharFoto = false; }
+
+  // Foto do pedido montada ANTES do toque, a cada mudanca da escolha.
+  // Assim o compartilhamento e chamado direto no clique (gesto do usuario),
+  // sem espera assincrona que possa fazer o navegador recusar o share.
+  var fotoPronta = null;      // File ja montado, pronto para compartilhar
+  var fotoAssinatura = "";    // codigos da escolha que geraram fotoPronta
+  function assinaturaEscolha(){
+    return modelosEscolhidos().map(function(m){
+      return m.codigo + ":" + m.tamanhos.join("-");
+    }).join("|");
+  }
+  function prepararFotoPedido(){
+    if (!estado.escolha.length){ fotoPronta = null; fotoAssinatura = ""; return; }
+    var assinatura = assinaturaEscolha();
+    if (assinatura === fotoAssinatura && fotoPronta) return;
+    fotoAssinatura = assinatura;
+    montarFotoPedido().then(function(foto){
+      if (assinatura === fotoAssinatura) fotoPronta = foto;
+    }).catch(function(){
+      if (assinatura === fotoAssinatura) fotoPronta = null;
+    });
+  }
+
   $("enviar").addEventListener("click", function(){
     if (!estado.escolha.length) return;
+    if (!validarCliente()) return;
     var texto = textoPedido();
-    montarFotoPedido().then(function(foto){
-      var dados = { files: [foto], text: texto, title: "Pedido Carl Tênis" };
-      if (navigator.share && navigator.canShare && navigator.canShare(dados)){
-        // Compartilhar com a foto anexada e o pedido como legenda:
-        // o cliente escolhe o WhatsApp e envia para o vendedor.
-        return navigator.share(dados).catch(function(erro){
+    if (podeCompartilharFoto && fotoPronta &&
+        fotoAssinatura === assinaturaEscolha()){
+      // Compartilhar com a foto anexada e o pedido como legenda:
+      // o cliente escolhe o WhatsApp e envia para o vendedor.
+      navigator.share({ files: [fotoPronta], text: texto, title: "Pedido Carl Tênis" })
+        .catch(function(erro){
           if (erro && erro.name === "AbortError") return; // cliente cancelou
           abrirWhatsApp(texto);
         });
-      }
-      abrirWhatsApp(texto);
-    }).catch(function(){
-      abrirWhatsApp(texto);
-    });
+      return;
+    }
+    if (podeCompartilharFoto){
+      // Foto ainda montando (raro): monta e compartilha; se falhar, texto.
+      montarFotoPedido().then(function(foto){
+        return navigator.share({ files: [foto], text: texto, title: "Pedido Carl Tênis" });
+      }).catch(function(erro){
+        if (erro && erro.name === "AbortError") return;
+        abrirWhatsApp(texto);
+      });
+      return;
+    }
+    abrirWhatsApp(texto);
   });
 
   $("baixar-foto").addEventListener("click", function(){
     if (!estado.escolha.length) return;
-    montarFotoPedido().then(function(foto){
+    var promessa = (fotoPronta && fotoAssinatura === assinaturaEscolha())
+      ? Promise.resolve(fotoPronta)
+      : montarFotoPedido();
+    promessa.then(function(foto){
       var url = URL.createObjectURL(foto);
       var a = document.createElement("a");
       a.href = url;
