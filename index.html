@@ -141,6 +141,16 @@
   }
   .pag b{display:block; font-size:18px; margin-top:2px;}
   .pag.ativo{border-color:var(--verde); background:rgba(37,211,102,.14);}
+  .rotulo-escolha{
+    font-size:13px; font-weight:800; letter-spacing:1px; color:var(--texto2);
+    text-transform:uppercase; margin:18px 0 8px;
+  }
+  .enviar-nota{color:var(--texto2); font-size:14px; line-height:1.5; margin-top:10px; text-align:center;}
+  .botao-baixar{
+    display:block; width:100%; margin-top:10px; cursor:pointer;
+    background:transparent; color:var(--azul-claro); font-weight:800; font-size:15px;
+    padding:12px; border-radius:14px; border:1.5px solid var(--borda);
+  }
   .totais{margin-top:14px; font-size:16px; line-height:1.9;}
   .totais .linha{display:flex; justify-content:space-between;}
   .totais .total{font-size:21px; font-weight:900; border-top:1px solid var(--borda); padding-top:6px;}
@@ -213,7 +223,7 @@
       <div class="precos">
         <div class="preco pix">Dinheiro ou Pix <b>R$ 80,00</b></div>
         <div class="preco">Cartão até 2x sem juros <b>R$ 85,00</b></div>
-        <div class="preco entrega">Entrega (taxa fixa por pedido) <b>R$ 10,00</b></div>
+        <div class="preco entrega">Entrega (taxa fixa por pedido) <b>R$ 10,00</b> · Retirada <b>sem taxa</b></div>
       </div>
       <div class="acoes-topo">
         <a class="botao-grupo" href="https://chat.whatsapp.com/IaRVTFDFyW8C4aBhVfEp5R" target="_blank" rel="noopener">👥 Entrar no grupo oficial</a>
@@ -242,17 +252,25 @@
   <section class="escolha-caixa">
     <div id="lista-escolha"></div>
     <div id="area-pagamento" hidden>
+      <div class="rotulo-escolha">Como você quer receber?</div>
+      <div class="pagamento">
+        <button class="pag ativo" id="rec-entrega" type="button">🚚 Entrega<b>+ R$ 10,00</b></button>
+        <button class="pag" id="rec-retirada" type="button">🏬 Retirada<b>Sem taxa</b></button>
+      </div>
+      <div class="rotulo-escolha">Forma de pagamento</div>
       <div class="pagamento">
         <button class="pag ativo" id="pag-pix" type="button">Dinheiro ou Pix<b>R$ 80,00</b></button>
         <button class="pag" id="pag-cartao" type="button">Cartão até 2x sem juros<b>R$ 85,00</b></button>
       </div>
       <div class="totais">
         <div class="linha"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
-        <div class="linha"><span>Entrega (taxa fixa por pedido)</span><span id="entrega">R$ 10,00</span></div>
-        <div class="linha total"><span>Total com entrega</span><span id="total">R$ 0,00</span></div>
+        <div class="linha"><span id="rotulo-entrega">Entrega (taxa fixa por pedido)</span><span id="entrega">R$ 10,00</span></div>
+        <div class="linha total"><span id="rotulo-total">Total com entrega</span><span id="total">R$ 0,00</span></div>
       </div>
     </div>
     <button class="botao-enviar" id="enviar" type="button" disabled>Enviar pedido pelo WhatsApp</button>
+    <p class="enviar-nota" id="enviar-nota" hidden>A foto do tênis escolhido vai junto com a mensagem, para o vendedor identificar o modelo. É só escolher o WhatsApp na tela de compartilhamento.</p>
+    <button class="botao-baixar" id="baixar-foto" type="button" hidden>Baixar a foto do tênis escolhido</button>
   </section>
 </main>
 
@@ -302,6 +320,7 @@
     tamanho: null,
     marca: null,
     pagamento: "pix",
+    recebimento: "entrega", // "entrega" (taxa fixa) ou "retirada" (sem taxa)
     escolha: [] // {codigo, tamanho, qtd}
   };
 
@@ -472,6 +491,7 @@
     desenharGrade(); desenharEscolha();
   }
   function precoUnitario(){ return estado.pagamento === "pix" ? PRECO_PIX : PRECO_CARTAO; }
+  function taxaAtual(){ return estado.recebimento === "entrega" ? TAXA_ENTREGA : 0; }
   function totalPares(){
     return estado.escolha.reduce(function(s, e){ return s + e.qtd; }, 0);
   }
@@ -484,6 +504,8 @@
         "Toque no tamanho de um modelo acima para adicionar aqui.</p>";
       $("area-pagamento").hidden = true;
       $("enviar").disabled = true;
+      $("enviar-nota").hidden = true;
+      $("baixar-foto").hidden = true;
       $("barra-fixa").classList.remove("visivel");
       return;
     }
@@ -524,15 +546,22 @@
     });
 
     var subtotal = pares * precoUnitario();
-    var total = subtotal + TAXA_ENTREGA;
+    var total = subtotal + taxaAtual();
+    var ehEntrega = estado.recebimento === "entrega";
     $("area-pagamento").hidden = false;
     $("subtotal").textContent = moeda(subtotal);
-    $("entrega").textContent = moeda(TAXA_ENTREGA);
+    $("rotulo-entrega").textContent = ehEntrega
+      ? "Entrega (taxa fixa por pedido)" : "Retirada (sem taxa)";
+    $("entrega").textContent = moeda(taxaAtual());
+    $("rotulo-total").textContent = ehEntrega ? "Total com entrega" : "Total (retirada)";
     $("total").textContent = moeda(total);
     $("enviar").disabled = false;
+    $("enviar-nota").hidden = false;
+    $("baixar-foto").hidden = false;
     $("resumo-barra").innerHTML =
       (pares === 1 ? "1 par escolhido" : pares + " pares escolhidos") +
-      "<br>Total com entrega: <b>" + moeda(total) + "</b>";
+      "<br>" + (ehEntrega ? "Total com entrega: " : "Total (retirada): ") +
+      "<b>" + moeda(total) + "</b>";
     $("barra-fixa").classList.add("visivel");
   }
 
@@ -548,6 +577,18 @@
     $("pag-pix").classList.remove("ativo");
     desenharEscolha();
   });
+  $("rec-entrega").addEventListener("click", function(){
+    estado.recebimento = "entrega";
+    $("rec-entrega").classList.add("ativo");
+    $("rec-retirada").classList.remove("ativo");
+    desenharEscolha();
+  });
+  $("rec-retirada").addEventListener("click", function(){
+    estado.recebimento = "retirada";
+    $("rec-retirada").classList.add("ativo");
+    $("rec-entrega").classList.remove("ativo");
+    desenharEscolha();
+  });
 
   function irParaEscolha(){
     $("minha-escolha").scrollIntoView({ behavior: "smooth" });
@@ -555,12 +596,12 @@
   $("ir-escolha").addEventListener("click", irParaEscolha);
   $("ver-escolha").addEventListener("click", irParaEscolha);
 
-  // ----- Enviar pelo WhatsApp -----
-  $("enviar").addEventListener("click", function(){
-    if (!estado.escolha.length) return;
+  // ----- Enviar pelo WhatsApp (com a foto do tênis escolhido) -----
+  function textoPedido(){
     var pares = totalPares();
     var subtotal = pares * precoUnitario();
-    var total = subtotal + TAXA_ENTREGA;
+    var total = subtotal + taxaAtual();
+    var ehEntrega = estado.recebimento === "entrega";
     var linhas = ["Olá! Quero esse tênis:", ""];
     estado.escolha.forEach(function(e){
       var item = porCodigo(e.codigo);
@@ -571,11 +612,137 @@
     linhas.push("Pagamento: " + (estado.pagamento === "pix"
       ? "Dinheiro ou Pix (" + moeda(PRECO_PIX) + " por par)"
       : "Cartão até 2x sem juros (" + moeda(PRECO_CARTAO) + " por par)"));
+    linhas.push("Recebimento: " + (ehEntrega ? "Entrega" : "Retirada (sem taxa de entrega)"));
     linhas.push("Subtotal: " + moeda(subtotal));
-    linhas.push("Entrega (taxa fixa por pedido): " + moeda(TAXA_ENTREGA));
-    linhas.push("Total com entrega: " + moeda(total));
-    var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(linhas.join("\n"));
-    window.open(url, "_blank");
+    if (ehEntrega)
+      linhas.push("Entrega (taxa fixa por pedido): " + moeda(TAXA_ENTREGA));
+    linhas.push((ehEntrega ? "Total com entrega: " : "Total (retirada): ") + moeda(total));
+    return linhas.join("\n");
+  }
+
+  // Modelos distintos da escolha, com os tamanhos pedidos de cada um.
+  function modelosEscolhidos(){
+    var ordem = [], mapa = {};
+    estado.escolha.forEach(function(e){
+      if (!mapa[e.codigo]){ mapa[e.codigo] = []; ordem.push(e.codigo); }
+      mapa[e.codigo].push(e.tamanho);
+    });
+    return ordem.map(function(codigo){
+      return { codigo: codigo, tamanhos: mapa[codigo] };
+    });
+  }
+
+  function dataUriParaBlob(dataUri){
+    var partes = dataUri.split(",");
+    var mime = (partes[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+    var binario = atob(partes[1]);
+    var bytes = new Uint8Array(binario.length);
+    for (var i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function carregarImagem(src){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  // Foto do pedido: um modelo vai na foto original; vários modelos viram
+  // uma imagem combinada em grade, com código e tamanhos em cada foto.
+  function montarFotoPedido(){
+    var modelos = modelosEscolhidos();
+    if (modelos.length === 1){
+      var unico = modelos[0];
+      return Promise.resolve(new File(
+        [dataUriParaBlob(IMAGENS[unico.codigo])],
+        "tenis-" + unico.codigo.toLowerCase() + ".jpg",
+        { type: "image/jpeg" }
+      ));
+    }
+    var colunas = Math.min(3, Math.ceil(Math.sqrt(modelos.length)));
+    var linhasGrade = Math.ceil(modelos.length / colunas);
+    var celula = 600, faixa = 64;
+    var canvas = document.createElement("canvas");
+    canvas.width = colunas * celula;
+    canvas.height = linhasGrade * (celula + faixa);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return Promise.all(modelos.map(function(m){ return carregarImagem(IMAGENS[m.codigo]); }))
+      .then(function(imagens){
+        imagens.forEach(function(img, i){
+          var x = (i % colunas) * celula;
+          var y = Math.floor(i / colunas) * (celula + faixa);
+          // Recorte centralizado (cover) na célula quadrada.
+          var escala = Math.max(celula / img.width, celula / img.height);
+          var largura = img.width * escala, altura = img.height * escala;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, celula, celula);
+          ctx.clip();
+          ctx.drawImage(img, x + (celula - largura) / 2, y + (celula - altura) / 2, largura, altura);
+          ctx.restore();
+          ctx.fillStyle = "#04285a";
+          ctx.fillRect(x, y + celula, celula, faixa);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 34px system-ui, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(
+            modelos[i].codigo + " · Tam. " + modelos[i].tamanhos.join(", "),
+            x + celula / 2, y + celula + faixa / 2
+          );
+        });
+        return new Promise(function(resolve, reject){
+          canvas.toBlob(function(blob){
+            if (!blob){ reject(new Error("canvas")); return; }
+            resolve(new File([blob], "tenis-escolhidos.jpg", { type: "image/jpeg" }));
+          }, "image/jpeg", 0.88);
+        });
+      });
+  }
+
+  function abrirWhatsApp(texto){
+    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto), "_blank");
+  }
+
+  $("enviar").addEventListener("click", function(){
+    if (!estado.escolha.length) return;
+    var texto = textoPedido();
+    montarFotoPedido().then(function(foto){
+      var dados = { files: [foto], text: texto, title: "Pedido Carl Tênis" };
+      if (navigator.share && navigator.canShare && navigator.canShare(dados)){
+        // Compartilhar com a foto anexada e o pedido como legenda:
+        // o cliente escolhe o WhatsApp e envia para o vendedor.
+        return navigator.share(dados).catch(function(erro){
+          if (erro && erro.name === "AbortError") return; // cliente cancelou
+          abrirWhatsApp(texto);
+        });
+      }
+      abrirWhatsApp(texto);
+    }).catch(function(){
+      abrirWhatsApp(texto);
+    });
+  });
+
+  $("baixar-foto").addEventListener("click", function(){
+    if (!estado.escolha.length) return;
+    montarFotoPedido().then(function(foto){
+      var url = URL.createObjectURL(foto);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = foto.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      avisar("Foto baixada — anexe no WhatsApp junto com o pedido");
+    }).catch(function(){
+      avisar("Não consegui montar a foto agora");
+    });
   });
 
   function desenharTudo(){

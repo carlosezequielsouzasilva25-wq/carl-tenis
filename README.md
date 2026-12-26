@@ -3,11 +3,14 @@
 Página de vendas da **Carl Tênis**: tênis masculino, feminino e infantil à pronta entrega.
 Qualidade, Estilo e o Melhor Preço!
 
-O cliente escolhe o modelo e o tamanho, monta a lista em "Minha escolha" e envia o
-pedido pelo WhatsApp já com marca, código, tamanho, quantidade e total.
+O cliente escolhe o modelo e o tamanho, monta a lista em "Minha escolha", escolhe
+entrega ou retirada e envia o pedido pelo WhatsApp já com a foto do tênis escolhido
+anexada (compartilhamento do celular) e o texto com marca, código, tamanho,
+quantidade, forma de recebimento e total. Se o compartilhamento com foto não estiver
+disponível, o pedido abre direto no WhatsApp e a página oferece baixar a foto.
 
 - Dinheiro ou Pix: R$ 80,00 · Cartão até 2x sem juros: R$ 85,00
-- Taxa de entrega fixa: R$ 10,00 por pedido
+- Entrega: taxa fixa de R$ 10,00 por pedido · Retirada: sem taxa
 - Pedidos: [WhatsApp 92 98421-8076](https://wa.me/5592984218076)
 - [Grupo oficial no WhatsApp](https://chat.whatsapp.com/IaRVTFDFyW8C4aBhVfEp5R)
 
