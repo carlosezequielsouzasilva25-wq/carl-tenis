@@ -6,7 +6,8 @@ Qualidade, Estilo e o Melhor Preço!
 O cliente escolhe o modelo e o tamanho, monta a lista em "Minha escolha", escolhe
 entrega ou retirada, preenche o nome (e o endereço, na entrega) e envia o pedido
 pelo WhatsApp já com a foto do tênis escolhido anexada (compartilhamento do celular:
-ele escolhe o WhatsApp na tela que abre) e o texto com código, marca, tamanho,
+ele escolhe o WhatsApp e o contato da Carl Tênis, 92 98421-8076, na tela que abre)
+e o texto com código, marca, tamanho,
 quantidade, forma de recebimento, total, nome e endereço. Se o compartilhamento com
 foto não estiver disponível no navegador (ex.: navegador embutido do Instagram), a
 página avisa, o pedido abre direto no WhatsApp com o código destacado e oferece
