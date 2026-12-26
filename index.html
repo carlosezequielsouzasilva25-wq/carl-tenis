@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl Tênis — Escolha seu tênis à pronta entrega</title>
+<meta name="description" content="Carl Tênis: tênis masculino, feminino e infantil à pronta entrega. Qualidade, Estilo e o Melhor Preço!">
+<style>
+  :root{
+    --fundo:#040b1e; --fundo2:#071633; --card:#0a1f45; --borda:#14407f;
+    --azul:#1e9bff; --azul-claro:#6fd3ff; --amarelo:#ffd21e; --verde:#25d366;
+    --texto:#f2f7ff; --texto2:#b9cdf0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,var(--fundo) 0%,var(--fundo2) 320px,var(--fundo) 100%);
+    color:var(--texto); min-height:100vh; padding-bottom:96px;
+  }
+  header{
+    position:sticky; top:0; z-index:40; display:flex; align-items:center;
+    justify-content:space-between; gap:12px; padding:10px 16px;
+    background:rgba(4,11,30,.94); border-bottom:1px solid var(--borda);
+  }
+  .marca-topo{font-weight:900; font-style:italic; font-size:22px; letter-spacing:.5px;}
+  .marca-topo span{color:var(--azul);}
+  .botao-escolha{
+    background:var(--verde); color:#04240f; border:none; cursor:pointer;
+    font-weight:900; font-style:italic; font-size:15px; padding:10px 16px;
+    border-radius:999px; display:flex; align-items:center; gap:8px;
+  }
+  .botao-escolha .qtd{
+    background:#04240f; color:#fff; border-radius:999px; min-width:26px;
+    height:26px; display:inline-flex; align-items:center; justify-content:center;
+    font-size:14px; padding:0 6px;
+  }
+  main{max-width:1100px; margin:0 auto; padding:0 14px;}
+  .hero{display:flex; gap:18px; align-items:center; padding:26px 0 8px; flex-wrap:wrap;}
+  .hero img.logo{
+    width:150px; height:150px; object-fit:cover; border-radius:20px;
+    border:2px solid var(--borda); box-shadow:0 0 32px rgba(30,155,255,.45);
+  }
+  .hero .textos{flex:1; min-width:250px;}
+  .hero h1{font-size:clamp(30px,6vw,48px); font-weight:900; font-style:italic; line-height:1.08;}
+  .hero h1 .azul{color:var(--azul);} .hero h1 .amarelo{color:var(--amarelo);}
+  .hero p{color:var(--texto2); font-size:17px; margin-top:10px; line-height:1.45;}
+  .hero p strong{color:var(--texto);}
+  .precos{display:flex; flex-direction:column; gap:10px; margin-top:16px; max-width:520px;}
+  .preco{
+    border:1.5px solid var(--borda); border-radius:14px; padding:12px 16px;
+    font-size:17px; background:rgba(10,31,69,.65);
+  }
+  .preco b{font-size:20px;}
+  .preco.pix{border-color:#8a6d00;} .preco.pix b{color:var(--amarelo);}
+  .preco.entrega{border-color:#14663a;} .preco.entrega b{color:var(--verde);}
+  .acoes-topo{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .botao-grupo{
+    display:inline-block; text-decoration:none; font-weight:800; font-size:15px;
+    padding:12px 18px; border-radius:999px; border:1.5px solid var(--azul);
+    color:var(--azul-claro); background:rgba(30,155,255,.10);
+  }
+  h2.secao{font-size:clamp(24px,5vw,34px); font-weight:900; font-style:italic; margin:34px 0 6px;}
+  h2.secao .azul{color:var(--azul);}
+  .secao-desc{color:var(--texto2); font-size:16px; line-height:1.5; margin-bottom:16px;}
+  .secao-desc strong{color:var(--texto);}
+  .abas{display:flex; gap:10px; flex-wrap:wrap;}
+  .aba{
+    flex:1; min-width:100px; cursor:pointer; border:1.5px solid var(--borda);
+    background:rgba(10,31,69,.65); color:var(--texto); border-radius:16px;
+    padding:14px 8px; font-weight:900; font-style:italic; font-size:17px; text-align:center;
+  }
+  .aba small{display:block; font-size:13px; font-style:normal; color:var(--amarelo); margin-top:3px;}
+  .aba.ativa{background:linear-gradient(180deg,#2fb3ff,#0b7fe0); border-color:#2fb3ff; color:#fff;}
+  .aba.ativa small{color:#fff;}
+  .filtros{margin:18px 0 4px;}
+  .filtros .rotulo{font-size:13px; font-weight:800; letter-spacing:1px; color:var(--texto2); text-transform:uppercase; margin:12px 0 8px;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    cursor:pointer; border:1.5px solid var(--borda); background:rgba(10,31,69,.65);
+    color:var(--texto); border-radius:999px; padding:8px 14px; font-size:15px; font-weight:700;
+  }
+  .chip.ativo{background:var(--azul); border-color:var(--azul); color:#fff;}
+  .resultado{color:var(--texto2); font-size:14px; margin:14px 0 10px;}
+  .grade{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+    gap:14px; padding-bottom:8px;
+  }
+  @media (max-width:420px){ .grade{grid-template-columns:repeat(2,1fr);} }
+  .card{
+    background:var(--card); border:1px solid var(--borda); border-radius:16px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .foto-wrap{position:relative; cursor:pointer; background:#fff;}
+  .foto-wrap img{width:100%; aspect-ratio:3/4; object-fit:cover; display:block;}
+  .selo{
+    position:absolute; left:8px; top:8px; background:rgba(4,40,90,.92); color:#fff;
+    font-size:11px; font-weight:900; letter-spacing:.6px; text-transform:uppercase;
+    padding:5px 9px; border-radius:999px; border:1px solid var(--azul);
+    max-width:calc(100% - 16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card .info{padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .codigo{font-weight:900; font-size:16px;}
+  .codigo .cat{color:var(--texto2); font-weight:600; font-size:13px;}
+  .tamanhos{display:flex; gap:6px; flex-wrap:wrap;}
+  .tam{
+    cursor:pointer; border:1.5px solid var(--borda); background:transparent;
+    color:var(--texto); border-radius:10px; min-width:42px; padding:8px 6px;
+    font-size:15px; font-weight:800; text-align:center;
+  }
+  .tam:active{background:var(--azul);}
+  .tam.na-escolha{background:var(--verde); border-color:var(--verde); color:#04240f;}
+  .vazio{color:var(--texto2); text-align:center; padding:36px 10px; font-size:16px; grid-column:1/-1;}
+  #minha-escolha{scroll-margin-top:76px;}
+  .escolha-caixa{
+    background:var(--card); border:1.5px solid var(--borda); border-radius:18px;
+    padding:16px; margin-bottom:26px;
+  }
+  .item-escolha{
+    display:flex; gap:12px; align-items:center; padding:10px 0;
+    border-bottom:1px solid rgba(20,64,127,.55);
+  }
+  .item-escolha img{width:56px; height:56px; object-fit:cover; border-radius:10px; background:#fff;}
+  .item-escolha .detalhes{flex:1; min-width:0;}
+  .item-escolha .nome{font-weight:800; font-size:15px;}
+  .item-escolha .sub{color:var(--texto2); font-size:14px; margin-top:2px;}
+  .qtd-ctrl{display:flex; align-items:center; gap:8px;}
+  .qtd-ctrl button{
+    width:34px; height:34px; border-radius:10px; border:1.5px solid var(--borda);
+    background:transparent; color:var(--texto); font-size:19px; font-weight:900; cursor:pointer;
+  }
+  .qtd-ctrl .n{min-width:20px; text-align:center; font-weight:900; font-size:16px;}
+  .remover{
+    background:none; border:none; color:#ff7b7b; font-size:14px; font-weight:700;
+    cursor:pointer; padding:6px 2px;
+  }
+  .pagamento{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 4px;}
+  .pag{
+    flex:1; min-width:150px; cursor:pointer; border:1.5px solid var(--borda);
+    background:rgba(4,11,30,.5); color:var(--texto); border-radius:14px;
+    padding:12px; font-size:15px; font-weight:700; text-align:center;
+  }
+  .pag b{display:block; font-size:18px; margin-top:2px;}
+  .pag.ativo{border-color:var(--verde); background:rgba(37,211,102,.14);}
+  .totais{margin-top:14px; font-size:16px; line-height:1.9;}
+  .totais .linha{display:flex; justify-content:space-between;}
+  .totais .total{font-size:21px; font-weight:900; border-top:1px solid var(--borda); padding-top:6px;}
+  .totais .total span:last-child{color:var(--verde);}
+  .botao-enviar{
+    display:block; width:100%; margin-top:16px; border:none; cursor:pointer;
+    background:var(--verde); color:#04240f; font-weight:900; font-size:18px;
+    padding:16px; border-radius:14px;
+  }
+  .botao-enviar:disabled{background:#1d3a5f; color:var(--texto2); cursor:default;}
+  .escolha-vazia{color:var(--texto2); font-size:16px; line-height:1.5; padding:8px 0;}
+  footer{
+    text-align:center; color:var(--texto2); font-size:14px; line-height:1.7;
+    padding:10px 16px 30px;
+  }
+  footer a{color:var(--azul-claro);}
+  .barra-fixa{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(4,11,30,.96); border-top:1px solid var(--borda);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:none; align-items:center; gap:12px;
+  }
+  .barra-fixa.visivel{display:flex;}
+  .barra-fixa .resumo{flex:1; font-size:14px; color:var(--texto2); line-height:1.35;}
+  .barra-fixa .resumo b{color:var(--texto); font-size:17px;}
+  .barra-fixa button{
+    background:var(--verde); color:#04240f; border:none; cursor:pointer;
+    font-weight:900; font-size:16px; padding:14px 20px; border-radius:12px;
+  }
+  .modal{
+    position:fixed; inset:0; z-index:60; background:rgba(2,6,18,.92);
+    display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .modal.aberto{display:flex;}
+  .modal .caixa{max-width:520px; width:100%; text-align:center;}
+  .modal img{width:100%; max-height:72vh; object-fit:contain; border-radius:16px; background:#fff;}
+  .modal .legenda{margin-top:14px; font-size:17px; font-weight:800;}
+  .modal .legenda .sub{color:var(--texto2); font-weight:600; font-size:15px; margin-top:4px;}
+  .modal .fechar{
+    margin-top:16px; background:var(--azul); color:#fff; border:none; cursor:pointer;
+    font-weight:900; font-size:16px; padding:13px 30px; border-radius:999px;
+  }
+  .aviso{
+    position:fixed; left:50%; bottom:104px; transform:translateX(-50%) translateY(20px);
+    background:var(--verde); color:#04240f; font-weight:800; font-size:15px;
+    padding:12px 20px; border-radius:999px; opacity:0; pointer-events:none;
+    transition:all .25s ease; z-index:70; white-space:nowrap; max-width:94vw;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .aviso.mostra{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca-topo">CARL <span>TÊNIS</span></div>
+  <button class="botao-escolha" id="ir-escolha" type="button">
+    MINHA ESCOLHA <span class="qtd" id="qtd-topo">0</span>
+  </button>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="logo" id="logo" alt="Logo Carl Tênis">
+    <div class="textos">
+      <h1>ESCOLHA SEU <span class="azul">TÊNIS</span> <span class="amarelo">À PRONTA ENTREGA</span></h1>
+      <p>Masculino, feminino e infantil.<br>
+      <strong>Toque no tamanho, adicione à sua escolha e envie pelo WhatsApp.</strong>
+      Qualidade, Estilo e o Melhor Preço!</p>
+      <div class="precos">
+        <div class="preco pix">Dinheiro ou Pix <b>R$ 80,00</b></div>
+        <div class="preco">Cartão até 2x sem juros <b>R$ 85,00</b></div>
+        <div class="preco entrega">Entrega (taxa fixa por pedido) <b>R$ 10,00</b></div>
+      </div>
+      <div class="acoes-topo">
+        <a class="botao-grupo" href="https://chat.whatsapp.com/IaRVTFDFyW8C4aBhVfEp5R" target="_blank" rel="noopener">👥 Entrar no grupo oficial</a>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="secao">1 · ESCOLHA O <span class="azul">TÊNIS E O TAMANHO</span></h2>
+  <p class="secao-desc"><span id="total-modelos"></span> modelos à pronta entrega, com a <strong>marca de cada tênis no selo da foto</strong>.
+  Filtre por marca e tamanho. Toque na foto para ver maior.</p>
+
+  <nav class="abas" id="abas"></nav>
+
+  <div class="filtros">
+    <div class="rotulo">Filtrar por tamanho</div>
+    <div class="chips" id="filtro-tamanho"></div>
+    <div class="rotulo">Filtrar por marca</div>
+    <div class="chips" id="filtro-marca"></div>
+  </div>
+
+  <p class="resultado" id="resultado"></p>
+  <section class="grade" id="grade"></section>
+
+  <h2 class="secao" id="minha-escolha">2 · <span class="azul">MINHA ESCOLHA</span></h2>
+  <p class="secao-desc">Confira os tênis escolhidos, a forma de pagamento e envie o pedido pelo WhatsApp.</p>
+  <section class="escolha-caixa">
+    <div id="lista-escolha"></div>
+    <div id="area-pagamento" hidden>
+      <div class="pagamento">
+        <button class="pag ativo" id="pag-pix" type="button">Dinheiro ou Pix<b>R$ 80,00</b></button>
+        <button class="pag" id="pag-cartao" type="button">Cartão até 2x sem juros<b>R$ 85,00</b></button>
+      </div>
+      <div class="totais">
+        <div class="linha"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+        <div class="linha"><span>Entrega (taxa fixa por pedido)</span><span id="entrega">R$ 10,00</span></div>
+        <div class="linha total"><span>Total com entrega</span><span id="total">R$ 0,00</span></div>
+      </div>
+    </div>
+    <button class="botao-enviar" id="enviar" type="button" disabled>Enviar pedido pelo WhatsApp</button>
+  </section>
+</main>
+
+<footer>
+  Carl Tênis — Qualidade, Estilo e o Melhor Preço!<br>
+  Pedidos e dúvidas: <a href="https://wa.me/5592984218076" target="_blank" rel="noopener">WhatsApp 92 98421-8076</a> ·
+  <a href="https://chat.whatsapp.com/IaRVTFDFyW8C4aBhVfEp5R" target="_blank" rel="noopener">Grupo oficial</a><br>
+  Modelos e numerações masculino, feminino e infantil, à pronta entrega. Envios a combinar.
+</footer>
+
+<div class="barra-fixa" id="barra-fixa">
+  <div class="resumo" id="resumo-barra"></div>
+  <button id="ver-escolha" type="button">Ver minha escolha</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="caixa">
+    <img id="modal-foto" alt="Foto do tênis">
+    <div class="legenda">
+      <div id="modal-titulo"></div>
+      <div class="sub" id="modal-sub"></div>
+    </div>
+    <button class="fechar" id="modal-fechar" type="button">Fechar</button>
+  </div>
+</div>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="dados.js"></script>
+<script src="imagens-01.js"></script>
+<script src="imagens-02.js"></script>
+<script src="imagens-03.js"></script>
+<script src="imagens-04.js"></script>
+<script src="imagens-05.js"></script>
+<script src="imagens-06.js"></script>
+<script src="imagens-07.js"></script>
+<script src="imagens-08.js"></script>
+<script src="imagens-09.js"></script>
+<script>
+(function(){
+  "use strict";
+  var WHATSAPP = "5592984218076";
+  var PRECO_PIX = 80, PRECO_CARTAO = 85, TAXA_ENTREGA = 10;
+
+  var estado = {
+    categoria: "Masculino",
+    tamanho: null,
+    marca: null,
+    pagamento: "pix",
+    escolha: [] // {codigo, tamanho, qtd}
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function moeda(v){
+    return "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function porCodigo(codigo){
+    for (var i = 0; i < CATALOGO.length; i++)
+      if (CATALOGO[i].codigo === codigo) return CATALOGO[i];
+    return null;
+  }
+  function nomeModelo(item){
+    if (!item.marca) return item.codigo;
+    return item.marca + (item.modelo ? " " + item.modelo : "") + " · " + item.codigo;
+  }
+  function seloTexto(item){
+    if (!item.marca) return null;
+    return item.marca + (item.modelo ? " · " + item.modelo : "");
+  }
+
+  $("logo").src = IMAGENS.logo;
+  $("total-modelos").textContent = CATALOGO.length;
+
+  // ----- Abas -----
+  var categorias = ["Masculino", "Feminino", "Infantil"];
+  function contarCategoria(cat){
+    return CATALOGO.filter(function(i){ return i.categoria === cat; }).length;
+  }
+  function desenharAbas(){
+    $("abas").innerHTML = categorias.map(function(cat){
+      return '<button type="button" class="aba' + (estado.categoria === cat ? " ativa" : "") +
+        '" data-cat="' + cat + '">' + cat.toUpperCase() +
+        "<small>" + contarCategoria(cat) + " modelos</small></button>";
+    }).join("");
+    Array.prototype.forEach.call($("abas").querySelectorAll(".aba"), function(btn){
+      btn.addEventListener("click", function(){
+        estado.categoria = btn.getAttribute("data-cat");
+        estado.tamanho = null;
+        estado.marca = null;
+        desenharTudo();
+      });
+    });
+  }
+
+  // ----- Filtros -----
+  function itensDaCategoria(){
+    return CATALOGO.filter(function(i){ return i.categoria === estado.categoria; });
+  }
+  function desenharFiltros(){
+    var itens = itensDaCategoria();
+    var tamanhos = [];
+    itens.forEach(function(i){
+      i.tamanhos.forEach(function(t){ if (tamanhos.indexOf(t) < 0) tamanhos.push(t); });
+    });
+    tamanhos.sort(function(a, b){ return a - b; });
+    $("filtro-tamanho").innerHTML =
+      '<button type="button" class="chip' + (estado.tamanho === null ? " ativo" : "") + '" data-tam="">Todos</button>' +
+      tamanhos.map(function(t){
+        return '<button type="button" class="chip' + (estado.tamanho === t ? " ativo" : "") +
+          '" data-tam="' + t + '">' + t + "</button>";
+      }).join("");
+    Array.prototype.forEach.call($("filtro-tamanho").querySelectorAll(".chip"), function(chip){
+      chip.addEventListener("click", function(){
+        var v = chip.getAttribute("data-tam");
+        estado.tamanho = v === "" ? null : parseInt(v, 10);
+        desenharFiltros(); desenharGrade();
+      });
+    });
+
+    var contagem = {};
+    itens.forEach(function(i){ if (i.marca) contagem[i.marca] = (contagem[i.marca] || 0) + 1; });
+    var marcas = Object.keys(contagem).sort(function(a, b){ return contagem[b] - contagem[a]; });
+    $("filtro-marca").innerHTML =
+      '<button type="button" class="chip' + (estado.marca === null ? " ativo" : "") + '" data-marca="">Todas</button>' +
+      marcas.map(function(m){
+        return '<button type="button" class="chip' + (estado.marca === m ? " ativo" : "") +
+          '" data-marca="' + m + '">' + m + " (" + contagem[m] + ")</button>";
+      }).join("");
+    Array.prototype.forEach.call($("filtro-marca").querySelectorAll(".chip"), function(chip){
+      chip.addEventListener("click", function(){
+        var v = chip.getAttribute("data-marca");
+        estado.marca = v === "" ? null : v;
+        desenharFiltros(); desenharGrade();
+      });
+    });
+  }
+
+  // ----- Grade -----
+  function naEscolha(codigo, tamanho){
+    return estado.escolha.some(function(e){
+      return e.codigo === codigo && e.tamanho === tamanho;
+    });
+  }
+  function desenharGrade(){
+    var itens = itensDaCategoria().filter(function(i){
+      if (estado.tamanho !== null && i.tamanhos.indexOf(estado.tamanho) < 0) return false;
+      if (estado.marca !== null && i.marca !== estado.marca) return false;
+      return true;
+    });
+    $("resultado").textContent = itens.length === 1
+      ? "1 modelo encontrado"
+      : itens.length + " modelos encontrados";
+    if (!itens.length){
+      $("grade").innerHTML = '<p class="vazio">Nenhum modelo com esse filtro. Tente outro tamanho ou marca.</p>';
+      return;
+    }
+    $("grade").innerHTML = itens.map(function(item){
+      var selo = seloTexto(item);
+      return '<article class="card">' +
+        '<div class="foto-wrap" data-foto="' + item.codigo + '">' +
+          '<img loading="lazy" src="' + IMAGENS[item.codigo] + '" alt="Tênis ' + nomeModelo(item) + '">' +
+          (selo ? '<span class="selo">' + selo + "</span>" : "") +
+        "</div>" +
+        '<div class="info">' +
+          '<div class="codigo">' + item.codigo +
+            ' <span class="cat">' + item.categoria + (item.marca ? " · " + item.marca : "") + "</span></div>" +
+          '<div class="tamanhos">' +
+            item.tamanhos.map(function(t){
+              return '<button type="button" class="tam' +
+                (naEscolha(item.codigo, t) ? " na-escolha" : "") +
+                '" data-codigo="' + item.codigo + '" data-tamanho="' + t + '">' + t + "</button>";
+            }).join("") +
+          "</div>" +
+        "</div></article>";
+    }).join("");
+
+    Array.prototype.forEach.call($("grade").querySelectorAll(".foto-wrap"), function(el){
+      el.addEventListener("click", function(){ abrirModal(el.getAttribute("data-foto")); });
+    });
+    Array.prototype.forEach.call($("grade").querySelectorAll(".tam"), function(btn){
+      btn.addEventListener("click", function(){
+        adicionar(btn.getAttribute("data-codigo"), parseInt(btn.getAttribute("data-tamanho"), 10));
+      });
+    });
+  }
+
+  // ----- Modal -----
+  function abrirModal(codigo){
+    var item = porCodigo(codigo);
+    $("modal-foto").src = IMAGENS[codigo];
+    $("modal-titulo").textContent = nomeModelo(item);
+    $("modal-sub").textContent = item.categoria + " · Tamanhos: " + item.tamanhos.join(", ");
+    $("modal").classList.add("aberto");
+  }
+  function fecharModal(){ $("modal").classList.remove("aberto"); }
+  $("modal-fechar").addEventListener("click", fecharModal);
+  $("modal").addEventListener("click", function(ev){ if (ev.target === this) fecharModal(); });
+
+  // ----- Escolha -----
+  var avisoTimer = null;
+  function avisar(texto){
+    var el = $("aviso");
+    el.textContent = texto;
+    el.classList.add("mostra");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(function(){ el.classList.remove("mostra"); }, 2200);
+  }
+  function adicionar(codigo, tamanho){
+    var existente = null;
+    estado.escolha.forEach(function(e){
+      if (e.codigo === codigo && e.tamanho === tamanho) existente = e;
+    });
+    if (existente) existente.qtd++;
+    else estado.escolha.push({ codigo: codigo, tamanho: tamanho, qtd: 1 });
+    var item = porCodigo(codigo);
+    avisar("✓ " + nomeModelo(item) + " tamanho " + tamanho + " adicionado");
+    desenharGrade(); desenharEscolha();
+  }
+  function precoUnitario(){ return estado.pagamento === "pix" ? PRECO_PIX : PRECO_CARTAO; }
+  function totalPares(){
+    return estado.escolha.reduce(function(s, e){ return s + e.qtd; }, 0);
+  }
+  function desenharEscolha(){
+    var pares = totalPares();
+    $("qtd-topo").textContent = pares;
+    var lista = $("lista-escolha");
+    if (!estado.escolha.length){
+      lista.innerHTML = '<p class="escolha-vazia">Nenhum tênis escolhido ainda.<br>' +
+        "Toque no tamanho de um modelo acima para adicionar aqui.</p>";
+      $("area-pagamento").hidden = true;
+      $("enviar").disabled = true;
+      $("barra-fixa").classList.remove("visivel");
+      return;
+    }
+    lista.innerHTML = estado.escolha.map(function(e, idx){
+      var item = porCodigo(e.codigo);
+      return '<div class="item-escolha">' +
+        '<img src="' + IMAGENS[e.codigo] + '" alt="Tênis ' + nomeModelo(item) + '">' +
+        '<div class="detalhes">' +
+          '<div class="nome">' + nomeModelo(item) + "</div>" +
+          '<div class="sub">' + item.categoria + " · Tamanho " + e.tamanho + "</div>" +
+          '<button type="button" class="remover" data-remover="' + idx + '">Remover</button>' +
+        "</div>" +
+        '<div class="qtd-ctrl">' +
+          '<button type="button" data-menos="' + idx + '" aria-label="Diminuir quantidade">−</button>' +
+          '<span class="n">' + e.qtd + "</span>" +
+          '<button type="button" data-mais="' + idx + '" aria-label="Aumentar quantidade">+</button>' +
+        "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(lista.querySelectorAll("[data-mais]"), function(btn){
+      btn.addEventListener("click", function(){
+        estado.escolha[+btn.getAttribute("data-mais")].qtd++;
+        desenharEscolha();
+      });
+    });
+    Array.prototype.forEach.call(lista.querySelectorAll("[data-menos]"), function(btn){
+      btn.addEventListener("click", function(){
+        var i = +btn.getAttribute("data-menos");
+        estado.escolha[i].qtd--;
+        if (estado.escolha[i].qtd <= 0) estado.escolha.splice(i, 1);
+        desenharGrade(); desenharEscolha();
+      });
+    });
+    Array.prototype.forEach.call(lista.querySelectorAll("[data-remover]"), function(btn){
+      btn.addEventListener("click", function(){
+        estado.escolha.splice(+btn.getAttribute("data-remover"), 1);
+        desenharGrade(); desenharEscolha();
+      });
+    });
+
+    var subtotal = pares * precoUnitario();
+    var total = subtotal + TAXA_ENTREGA;
+    $("area-pagamento").hidden = false;
+    $("subtotal").textContent = moeda(subtotal);
+    $("entrega").textContent = moeda(TAXA_ENTREGA);
+    $("total").textContent = moeda(total);
+    $("enviar").disabled = false;
+    $("resumo-barra").innerHTML =
+      (pares === 1 ? "1 par escolhido" : pares + " pares escolhidos") +
+      "<br>Total com entrega: <b>" + moeda(total) + "</b>";
+    $("barra-fixa").classList.add("visivel");
+  }
+
+  $("pag-pix").addEventListener("click", function(){
+    estado.pagamento = "pix";
+    $("pag-pix").classList.add("ativo");
+    $("pag-cartao").classList.remove("ativo");
+    desenharEscolha();
+  });
+  $("pag-cartao").addEventListener("click", function(){
+    estado.pagamento = "cartao";
+    $("pag-cartao").classList.add("ativo");
+    $("pag-pix").classList.remove("ativo");
+    desenharEscolha();
+  });
+
+  function irParaEscolha(){
+    $("minha-escolha").scrollIntoView({ behavior: "smooth" });
+  }
+  $("ir-escolha").addEventListener("click", irParaEscolha);
+  $("ver-escolha").addEventListener("click", irParaEscolha);
+
+  // ----- Enviar pelo WhatsApp -----
+  $("enviar").addEventListener("click", function(){
+    if (!estado.escolha.length) return;
+    var pares = totalPares();
+    var subtotal = pares * precoUnitario();
+    var total = subtotal + TAXA_ENTREGA;
+    var linhas = ["Olá! Quero esse tênis:", ""];
+    estado.escolha.forEach(function(e){
+      var item = porCodigo(e.codigo);
+      linhas.push("👟 " + nomeModelo(item) + " — " + item.categoria +
+        ", tamanho " + e.tamanho + ", quantidade " + e.qtd);
+    });
+    linhas.push("");
+    linhas.push("Pagamento: " + (estado.pagamento === "pix"
+      ? "Dinheiro ou Pix (" + moeda(PRECO_PIX) + " por par)"
+      : "Cartão até 2x sem juros (" + moeda(PRECO_CARTAO) + " por par)"));
+    linhas.push("Subtotal: " + moeda(subtotal));
+    linhas.push("Entrega (taxa fixa por pedido): " + moeda(TAXA_ENTREGA));
+    linhas.push("Total com entrega: " + moeda(total));
+    var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(linhas.join("\n"));
+    window.open(url, "_blank");
+  });
+
+  function desenharTudo(){
+    desenharAbas();
+    desenharFiltros();
+    desenharGrade();
+    desenharEscolha();
+  }
+  desenharTudo();
+})();
+</script>
+</body>
+</html>
