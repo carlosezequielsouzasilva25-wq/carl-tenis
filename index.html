@@ -173,6 +173,11 @@
     padding:16px; border-radius:14px;
   }
   .botao-enviar:disabled{background:#1d3a5f; color:var(--texto2); cursor:default;}
+  .botao-foto{
+    display:block; width:100%; margin-top:10px; cursor:pointer;
+    background:rgba(37,211,102,.12); color:var(--verde); font-weight:900; font-size:16px;
+    padding:14px; border-radius:14px; border:1.5px solid var(--verde);
+  }
   .escolha-vazia{color:var(--texto2); font-size:16px; line-height:1.5; padding:8px 0;}
   footer{
     text-align:center; color:var(--texto2); font-size:14px; line-height:1.7;
@@ -291,7 +296,8 @@
       </div>
     </div>
     <p class="erro-msg" id="erro-msg" hidden></p>
-    <button class="botao-enviar" id="enviar" type="button" disabled>Enviar pedido pelo WhatsApp</button>
+    <button class="botao-enviar" id="enviar" type="button" disabled>1 · Enviar pedido</button>
+    <button class="botao-foto" id="enviar-foto" type="button" hidden>2 · Enviar a foto do tênis</button>
     <p class="enviar-nota" id="enviar-nota" hidden></p>
     <button class="botao-baixar" id="baixar-foto" type="button" hidden>Baixar a foto do tênis escolhido</button>
   </section>
@@ -531,6 +537,7 @@
       $("enviar").disabled = true;
       $("erro-msg").hidden = true;
       $("enviar-nota").hidden = true;
+      $("enviar-foto").hidden = true;
       $("baixar-foto").hidden = true;
       $("barra-fixa").classList.remove("visivel");
       return;
@@ -585,16 +592,17 @@
     $("enviar").disabled = false;
     $("enviar-nota").hidden = false;
     $("enviar-nota").innerHTML = podeCompartilharFoto
-      ? "📸 <strong>A foto do tênis escolhido vai junto com o pedido.</strong> Ao tocar no botão, " +
-        "abre a tela de compartilhar do celular: escolha o <strong>WhatsApp</strong> e o contato da " +
-        "<strong>Carl Tênis (92 98421-8076)</strong> para a foto ir junto com o pedido."
-      : "📸 Neste navegador a foto não vai anexada automaticamente. Toque em " +
-        "<strong>Baixar a foto do tênis escolhido</strong>, depois envie o pedido e anexe a foto " +
-        "na conversa do WhatsApp. O código do modelo vai destacado na mensagem.";
-    $("enviar").textContent = podeCompartilharFoto
-      ? "Enviar pedido com a foto pelo WhatsApp"
-      : "Enviar pedido pelo WhatsApp";
-    $("baixar-foto").hidden = false;
+      ? "👟 <strong>Passo 1:</strong> toque em <strong>Enviar pedido</strong> — abre direto na conversa " +
+        "com a <strong>Carl Tênis (92 98421-8076)</strong>, é só enviar a mensagem. " +
+        "<strong>Passo 2:</strong> volte aqui e toque em <strong>Enviar a foto do tênis</strong> " +
+        "para mandar a foto do modelo escolhido na mesma conversa."
+      : "👟 <strong>Passo 1:</strong> toque em <strong>Enviar pedido</strong> — abre direto na conversa " +
+        "com a <strong>Carl Tênis (92 98421-8076)</strong>, é só enviar a mensagem. " +
+        "<strong>Passo 2:</strong> neste navegador a foto não compartilha automaticamente: toque em " +
+        "<strong>Baixar a foto do tênis escolhido</strong> e anexe a foto na mesma conversa.";
+    $("enviar").textContent = "1 · Enviar pedido";
+    $("enviar-foto").hidden = !podeCompartilharFoto;
+    $("baixar-foto").hidden = podeCompartilharFoto;
     prepararFotoPedido();
     $("resumo-barra").innerHTML =
       (pares === 1 ? "1 par escolhido" : pares + " pares escolhidos") +
@@ -634,7 +642,7 @@
   $("ir-escolha").addEventListener("click", irParaEscolha);
   $("ver-escolha").addEventListener("click", irParaEscolha);
 
-  // ----- Enviar pelo WhatsApp (com a foto do tênis escolhido) -----
+  // ----- Enviar pelo WhatsApp em dois passos: pedido direto no contato, depois a foto -----
   function textoPedido(){
     var pares = totalPares();
     var subtotal = pares * precoUnitario();
@@ -824,32 +832,38 @@
     });
   }
 
+  // Passo 1: abre direto na conversa com o contato da loja, pedido pronto.
   $("enviar").addEventListener("click", function(){
     if (!estado.escolha.length) return;
     if (!validarCliente()) return;
-    var texto = textoPedido();
-    if (podeCompartilharFoto && fotoPronta &&
-        fotoAssinatura === assinaturaEscolha()){
-      // Compartilhar com a foto anexada e o pedido como legenda:
-      // o cliente escolhe o WhatsApp e envia para o vendedor.
-      navigator.share({ files: [fotoPronta], text: texto, title: "Pedido Carl Tênis" })
+    abrirWhatsApp(textoPedido());
+  });
+
+  // Passo 2: compartilha a foto do(s) modelo(s) escolhido(s) para o cliente
+  // mandar na mesma conversa, logo depois do pedido.
+  function textoFoto(){
+    var codigos = modelosEscolhidos().map(function(m){ return "*" + m.codigo + "*"; });
+    return "📸 Foto do tênis do meu pedido: " + codigos.join(", ");
+  }
+  $("enviar-foto").addEventListener("click", function(){
+    if (!estado.escolha.length) return;
+    if (fotoPronta && fotoAssinatura === assinaturaEscolha()){
+      navigator.share({ files: [fotoPronta], text: textoFoto(), title: "Foto do tênis — Carl Tênis" })
         .catch(function(erro){
           if (erro && erro.name === "AbortError") return; // cliente cancelou
-          abrirWhatsApp(texto);
+          avisar("Não consegui compartilhar a foto — baixe e anexe na conversa");
+          $("baixar-foto").hidden = false;
         });
       return;
     }
-    if (podeCompartilharFoto){
-      // Foto ainda montando (raro): monta e compartilha; se falhar, texto.
-      montarFotoPedido().then(function(foto){
-        return navigator.share({ files: [foto], text: texto, title: "Pedido Carl Tênis" });
-      }).catch(function(erro){
-        if (erro && erro.name === "AbortError") return;
-        abrirWhatsApp(texto);
-      });
-      return;
-    }
-    abrirWhatsApp(texto);
+    // Foto ainda montando (raro): monta e compartilha.
+    montarFotoPedido().then(function(foto){
+      return navigator.share({ files: [foto], text: textoFoto(), title: "Foto do tênis — Carl Tênis" });
+    }).catch(function(erro){
+      if (erro && erro.name === "AbortError") return;
+      avisar("Não consegui compartilhar a foto — baixe e anexe na conversa");
+      $("baixar-foto").hidden = false;
+    });
   });
 
   $("baixar-foto").addEventListener("click", function(){

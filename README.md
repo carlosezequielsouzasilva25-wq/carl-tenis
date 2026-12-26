@@ -4,14 +4,14 @@ Página de vendas da **Carl Tênis**: tênis masculino, feminino e infantil à p
 Qualidade, Estilo e o Melhor Preço!
 
 O cliente escolhe o modelo e o tamanho, monta a lista em "Minha escolha", escolhe
-entrega ou retirada, preenche o nome (e o endereço, na entrega) e envia o pedido
-pelo WhatsApp já com a foto do tênis escolhido anexada (compartilhamento do celular:
-ele escolhe o WhatsApp e o contato da Carl Tênis, 92 98421-8076, na tela que abre)
-e o texto com código, marca, tamanho,
-quantidade, forma de recebimento, total, nome e endereço. Se o compartilhamento com
-foto não estiver disponível no navegador (ex.: navegador embutido do Instagram), a
-página avisa, o pedido abre direto no WhatsApp com o código destacado e oferece
-baixar a foto para anexar na conversa.
+entrega ou retirada, preenche o nome (e o endereço, na entrega) e envia em dois
+passos: **1 · Enviar pedido** abre direto na conversa do WhatsApp da Carl Tênis
+(92 98421-8076) com o texto pronto — código destacado, marca, tamanho, quantidade,
+forma de recebimento, total, nome e endereço; **2 · Enviar a foto do tênis**
+compartilha a foto do modelo escolhido para ele mandar na mesma conversa em
+seguida. Se o compartilhamento com foto não estiver disponível no navegador
+(ex.: navegador embutido do Instagram), a página avisa e oferece baixar a foto
+para anexar na conversa.
 
 - Dinheiro ou Pix: R$ 80,00 · Cartão até 2x sem juros: R$ 85,00
 - Entrega: taxa fixa de R$ 10,00 por pedido · Retirada: sem taxa
